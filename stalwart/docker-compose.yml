@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  stalwart:
+    image: stalwartlabs/mail-server:latest
+    restart: unless-stopped
+    hostname: mail.qnct.cloud
+    ports:
+      - "25:25"      # SMTP
+      - "587:587"    # Submission
+      - "465:465"    # SMTPS
+      - "143:143"    # IMAP
+      - "993:993"    # IMAPS
+      - "4190:4190"  # ManageSieve
+    volumes:
+      - stalwart-data:/opt/stalwart-mail
+    environment:
+      - TZ=Europe/Berlin
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.stalwart-web.rule=Host(`mail.qnct.cloud`)
+      - traefik.http.routers.stalwart-web.entrypoints=https
+      - traefik.http.routers.stalwart-web.tls.certresolver=letsencrypt
+      - traefik.http.services.stalwart-web.loadbalancer.server.port=8080
+      - coolify.managed=true
+    networks:
+      - coolify
+
+volumes:
+  stalwart-data:
+
+networks:
+  coolify:
+    external: true
